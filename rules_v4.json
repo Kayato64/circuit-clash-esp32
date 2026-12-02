@@ -1,0 +1,91 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "boards": {
+      ".read": true,
+      "$boardId": {
+        ".read": true,
+        ".write": "$boardId === 'A' || $boardId === 'B'",
+        ".validate": "newData.hasChildren(['status', 'ts']) && newData.child('status').isString() && (newData.child('status').val() === 'idle' || newData.child('status').val() === 'solo' || newData.child('status').val() === 'pvp_waiting' || newData.child('status').val() === 'pvp_playing') && newData.child('ts').isNumber()"
+      }
+    },
+
+    "next_player": {
+      "$boardId": {
+        ".read": true,
+        ".write": "$boardId === 'A' || $boardId === 'B'",
+        ".validate": "newData.hasChild('name') && newData.child('name').isString() && newData.child('name').val().length >= 1 && newData.child('name').val().length <= 24 && (!newData.hasChild('mode') || (newData.child('mode').isString() && (newData.child('mode').val() === 'solo' || newData.child('mode').val() === 'pvp'))) && (!newData.hasChild('match') || newData.child('match').isString()) && (!newData.hasChild('seed') || newData.child('seed').isNumber())"
+      }
+    },
+
+    "scores": {
+      ".read": true,
+      ".indexOn": ["score", "ts"],
+      "$scoreId": {
+        ".write": "!data.exists()",
+        ".validate": "newData.hasChildren(['score', 'player', 'time', 'avg', 'ts']) && newData.child('score').isNumber() && newData.child('score').val() >= 0 && newData.child('score').val() <= 99 && newData.child('player').isString() && newData.child('player').val().length >= 1 && newData.child('player').val().length <= 10 && newData.child('time').isNumber() && newData.child('time').val() >= 0 && newData.child('avg').isNumber() && newData.child('avg').val() >= 0 && newData.child('ts').isNumber()"
+      }
+    },
+
+    "pvp_wait": {
+      "$boardId": {
+        ".read": true,
+        ".write": "$boardId === 'A' || $boardId === 'B'",
+        ".validate": "newData.hasChildren(['from', 'name', 'ts']) && (newData.child('from').val() === 'A' || newData.child('from').val() === 'B') && newData.child('name').isString() && newData.child('ts').isNumber()"
+      }
+    },
+
+    "pvp_ready": {
+      ".read": true,
+      "$boardId": {
+        ".read": true,
+        ".write": "$boardId === 'A' || $boardId === 'B'",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 10"
+        },
+        "ts": {
+          ".validate": "newData.isNumber()"
+        },
+        "reply": {
+          ".validate": "newData.isString() && (newData.val() === 'yes' || newData.val() === 'no')"
+        },
+        "rname": {
+          ".validate": "newData.isString() && newData.val().length <= 10"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+
+    "pvp_go": {
+      ".read": true,
+      ".write": true,
+      ".validate": "newData.hasChildren(['id', 'seed', 'a', 'b']) && newData.child('id').isString() && newData.child('seed').isNumber() && newData.child('a').isString() && newData.child('b').isString()"
+    },
+
+    "matches": {
+      "$matchId": {
+        ".read": true,
+        "info": {
+          ".write": "!data.exists()",
+          ".validate": "newData.hasChildren(['p1', 'p2', 'seed', 'ts']) && newData.child('seed').isNumber() && newData.child('ts').isNumber()"
+        },
+        "progress": {
+          "$boardId": {
+            ".write": "$boardId === 'A' || $boardId === 'B'",
+            ".validate": "newData.hasChildren(['round']) && newData.child('round').isNumber() && newData.child('round').val() >= 1 && newData.child('round').val() <= 99"
+          }
+        },
+        "results": {
+          "$boardId": {
+            ".write": "($boardId === 'A' || $boardId === 'B') && !data.exists()",
+            ".validate": "newData.hasChildren(['score', 'round', 'failed', 'time', 'avg']) && newData.child('score').isNumber() && newData.child('score').val() >= 0 && newData.child('score').val() <= 99 && newData.child('round').isNumber() && newData.child('round').val() >= 1 && newData.child('round').val() <= 99 && newData.child('failed').isBoolean() && newData.child('time').isNumber() && newData.child('time').val() >= 0 && newData.child('avg').isNumber() && newData.child('avg').val() >= 0"
+          }
+        }
+      }
+    }
+  }
+}
